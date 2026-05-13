@@ -23,7 +23,7 @@ function App() {
             setTime((prev) => prev + 0.1);
         }, 100);
         return () => clearInterval(timer);
-    });
+    },[start]);
 
     const handlePlay = () => {
         if (timeoutRef.current) {
@@ -35,8 +35,8 @@ function App() {
         setStart(true);
         setTime(0);
         setWin(false);
-      setAutoPlay(false);
-      setNext(true)
+        setAutoPlay(false);
+        setNext(true);
         const listCircles = [];
         for (let i = 0; i < totalCircle; i++) {
             listCircles.push({
@@ -53,23 +53,6 @@ function App() {
 
     const handleClick = (id) => {
         if (!gameOver) {
-            if (current !== id) {
-                setGameOver(true);
-                setStart(false);
-                setCircles((prev) =>
-                    prev.map((c) => {
-                        return c.id === id
-                            ? {
-                                  ...c,
-                                  isClick: true,
-                                  displayTime: Date.now(),
-                              }
-                            : c;
-                    }),
-                );
-                return;
-            }
-
             setCircles((prev) =>
                 prev.map((c) => {
                     return c.id === id
@@ -81,11 +64,16 @@ function App() {
                         : c;
                 }),
             );
+            if (current !== id) {
+                setGameOver(true);
+                setStart(false);
+                return;
+            }
 
             if (current == totalCircle) {
+                setStart(false)
                 timeoutRef.current = setTimeout(() => {
                     setWin(true);
-                    setStart(false);
                 }, 2000);
                 return;
             }
@@ -177,7 +165,7 @@ function App() {
                             </div>
                         )}
 
-                        {(start && next) && (
+                        {start && next && (
                             <div className="next"> Next: {current}</div>
                         )}
                     </div>
@@ -195,8 +183,8 @@ function App() {
                                         left: c.x,
                                         zIndex: c.z,
                                     }}
-                                onClick={() => handleClick(c.id)}
-                                disabled = {c.isClick}
+                                    onClick={() => handleClick(c.id)}
+                                    disabled={c.isClick}
                                 >
                                     <div>{c.id}</div>
                                     <div>
